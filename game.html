@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive 2048 Drop game by Yusif Akbarli — merge tiles to unlock CV sections." />
+  <title>Play My CV | Yusif Akbarli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/game.css" />
+</head>
+<body>
+  <canvas id="cursor-hobby-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand-logo" aria-label="Yusif Akbarli Home">
+        <span class="brand-badge">YA</span>
+        <span>Yusif Akbarli</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="game.html" class="nav-game-pill active">Play My CV</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="page-eyebrow">Interactive Gamified Resume</div>
+        <h1 class="page-title">Play My CV · 2048 Drop</h1>
+        <p class="page-lead">
+          Drop and merge matching number tiles to shift gears, build combo multipliers, and unlock every section of my resume as your score climbs.
+        </p>
+      </div>
+    </div>
+
+    <section class="page-section" style="padding-top: 0;">
+      <div class="container game-layout">
+        <!-- Left Column: Interactive 2048 Drop Arena -->
+        <div class="game-panel">
+          <div class="game-hud">
+            <div class="hud-box">
+              <span class="hud-label">Score</span>
+              <span class="hud-value" id="hud-score">0</span>
+            </div>
+            <div class="hud-box">
+              <span class="hud-label">Best</span>
+              <span class="hud-value" id="hud-best">0</span>
+            </div>
+            <div class="hud-box">
+              <span class="hud-label">Telemetry</span>
+              <span class="hud-value" id="hud-gear">1st Gear</span>
+            </div>
+          </div>
+
+          <div class="game-toolbar">
+            <div class="next-tile-box">
+              <span>Next Tile:</span>
+              <span class="next-tile-chip tile-val-4" id="next-tile-chip">4</span>
+            </div>
+            <div class="toolbar-btns">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-preview-unlock">Preview All CV</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-restart">New Game</button>
+            </div>
+          </div>
+
+          <!-- Top Drop Launcher Track -->
+          <div class="drop-launcher" id="drop-launcher" title="Click or tap a lane to drop">
+            <div class="launcher-lanes">
+              <div class="launcher-lane" data-col="0"></div>
+              <div class="launcher-lane" data-col="1"></div>
+              <div class="launcher-lane active-lane" data-col="2"></div>
+              <div class="launcher-lane" data-col="3"></div>
+              <div class="launcher-lane" data-col="4"></div>
+            </div>
+            <div class="preview-tile tile-val-2" id="preview-tile">2</div>
+          </div>
+
+          <!-- 5x6 Board -->
+          <div class="board-shell" id="board-shell">
+            <div class="board-grid-bg" aria-hidden="true">
+              <div class="grid-cell" data-col="0"></div><div class="grid-cell" data-col="1"></div><div class="grid-cell lane-highlight" data-col="2"></div><div class="grid-cell" data-col="3"></div><div class="grid-cell" data-col="4"></div>
+              <div class="grid-cell" data-col="0"></div><div class="grid-cell" data-col="1"></div><div class="grid-cell lane-highlight" data-col="2"></div><div class="grid-cell" data-col="3"></div><div class="grid-cell" data-col="4"></div>
+              <div class="grid-cell" data-col="0"></div><div class="grid-cell" data-col="1"></div><div class="grid-cell lane-highlight" data-col="2"></div><div class="grid-cell" data-col="3"></div><div class="grid-cell" data-col="4"></div>
+              <div class="grid-cell" data-col="0"></div><div class="grid-cell" data-col="1"></div><div class="grid-cell lane-highlight" data-col="2"></div><div class="grid-cell" data-col="3"></div><div class="grid-cell" data-col="4"></div>
+              <div class="grid-cell" data-col="0"></div><div class="grid-cell" data-col="1"></div><div class="grid-cell lane-highlight" data-col="2"></div><div class="grid-cell" data-col="3"></div><div class="grid-cell" data-col="4"></div>
+              <div class="grid-cell" data-col="0"></div><div class="grid-cell" data-col="1"></div><div class="grid-cell lane-highlight" data-col="2"></div><div class="grid-cell" data-col="3"></div><div class="grid-cell" data-col="4"></div>
+            </div>
+
+            <div class="tile-layer" id="tile-layer"></div>
+
+            <div class="game-overlay hidden" id="game-over-overlay">
+              <h3>All Lanes Full</h3>
+              <p id="final-score-text">Final Score: 0 pts</p>
+              <button type="button" class="btn btn-primary" id="btn-overlay-restart">Play Again</button>
+            </div>
+          </div>
+
+          <!-- Touch & Keyboard Friendly Control Bar -->
+          <div class="touch-controls">
+            <button type="button" class="ctrl-btn" id="ctrl-left" aria-label="Move Left">◀ Left</button>
+            <button type="button" class="ctrl-btn ctrl-btn-drop" id="ctrl-drop" aria-label="Drop Tile">DROP TILE</button>
+            <button type="button" class="ctrl-btn" id="ctrl-right" aria-label="Move Right">Right ▶</button>
+          </div>
+
+          <p class="controls-hint">
+            Desktop: ← / → or A / D to aim, ↓ / Space or Click to drop · Phone: Tap a lane or use buttons
+          </p>
+        </div>
+
+        <!-- Right Column: Unlockable CV Milestones -->
+        <div>
+          <div class="milestones-header">
+            <h2 class="section-heading" style="margin-bottom: 0;">Unlockable CV Milestones</h2>
+          </div>
+
+          <div class="milestones-stack">
+            <!-- 500 pts: About Me -->
+            <article class="milestone-card" id="milestone-500">
+              <div class="milestone-top">
+                <h3 class="milestone-title">01 · About Me</h3>
+                <span class="milestone-badge">0 / 500 pts</span>
+              </div>
+              <div class="milestone-progress-bar"><div class="milestone-progress-fill"></div></div>
+              <p class="milestone-locked-msg">Reach <strong>500 points</strong> to unlock my personal profile and mindset.</p>
+              <div class="milestone-content hidden">
+                <p><strong>Yusif Akbarli</strong> — Determined, thoughtful, and honest problem-solver focused on continuous growth.</p>
+                <p style="margin-top:0.35rem;"><strong>Goal:</strong> Graduate from university, work as a Software Engineer at a well-known company, and move closer to establishing my own business.</p>
+              </div>
+            </article>
+
+            <!-- 1000 pts: Education -->
+            <article class="milestone-card" id="milestone-1000">
+              <div class="milestone-top">
+                <h3 class="milestone-title">02 · Education &amp; Olympiads</h3>
+                <span class="milestone-badge">0 / 1000 pts</span>
+              </div>
+              <div class="milestone-progress-bar"><div class="milestone-progress-fill"></div></div>
+              <p class="milestone-locked-msg">Reach <strong>1,000 points</strong> to unlock my academic &amp; olympiad record.</p>
+              <div class="milestone-content hidden">
+                <ul>
+                  <li><strong>ADA University</strong> — Major: Computer Science</li>
+                  <li><strong>Lankaran City Secondary School No. 6</strong> (Class of 2026) — Math, Informatics &amp; Physics</li>
+                  <li><strong>Gold Medal</strong> — Fermat Mathematics Olympiad (2024)</li>
+                  <li><strong>Silver Medals</strong> — Republican Subject Olympiad (2024) &amp; LDU Math Olympiad (2025)</li>
+                  <li><strong>IELTS Academic:</strong> Overall Band 7.0</li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- 1500 pts: Skills -->
+            <article class="milestone-card" id="milestone-1500">
+              <div class="milestone-top">
+                <h3 class="milestone-title">03 · Skills, Sports &amp; Languages</h3>
+                <span class="milestone-badge">0 / 1500 pts</span>
+              </div>
+              <div class="milestone-progress-bar"><div class="milestone-progress-fill"></div></div>
+              <p class="milestone-locked-msg">Reach <strong>1,500 points</strong> to unlock my technical skills and athletics.</p>
+              <div class="milestone-content hidden">
+                <ul>
+                  <li><strong>Technical:</strong> Python, Microsoft Excel, Microsoft Office tools, Programming &amp; Problem-Solving</li>
+                  <li><strong>Sports:</strong> 5 years of Taekwondo (Red-Black Belt) &amp; 2 years of swimming</li>
+                  <li><strong>Languages:</strong> Azerbaijani, English, Turkish</li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- 2000 pts: Projects -->
+            <article class="milestone-card" id="milestone-2000">
+              <div class="milestone-top">
+                <h3 class="milestone-title">04 · Engineering &amp; Outreach Projects</h3>
+                <span class="milestone-badge">0 / 2000 pts</span>
+              </div>
+              <div class="milestone-progress-bar"><div class="milestone-progress-fill"></div></div>
+              <p class="milestone-locked-msg">Reach <strong>2,000 points</strong> to unlock my project highlights.</p>
+              <div class="milestone-content hidden">
+                <ul>
+                  <li><strong>Logic Gates:</strong> Built and demonstrated NOT, OR, AND, and XOR circuits on a breadboard.</li>
+                  <li><strong>Hour of Code:</strong> Taught algorithms via Bug Arena at Secondary School No. 37 in Kalbajar.</li>
+                  <li><strong>Robotics:</strong> Programmed a LEGO Mindstorms EV3 line-follower in MakeCode for track and maze courses.</li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- 3000 pts: Full CV -->
+            <article class="milestone-card" id="milestone-3000">
+              <div class="milestone-top">
+                <h3 class="milestone-title">05 · Full CV Unlocked</h3>
+                <span class="milestone-badge">0 / 3000 pts</span>
+              </div>
+              <div class="milestone-progress-bar"><div class="milestone-progress-fill"></div></div>
+              <p class="milestone-locked-msg">Reach <strong>3,000 points</strong> to complete the full CV challenge!</p>
+              <div class="milestone-content hidden">
+                <p><strong>Complete Dossier Unlocked!</strong> You have explored my full background across Mathematics Olympiads, Computer Science at ADA University, Hardware/Robotics projects, and Taekwondo discipline.</p>
+                <div style="margin-top:0.65rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                  <a href="projects.html" class="btn btn-primary btn-sm">Watch Project Videos</a>
+                  <a href="https://github.com/YusifAkbarli2" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">GitHub Profile ↗</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">© 2026 Yusif Akbarli · Computer Science @ ADA University</p>
+      <div class="footer-links">
+        <a class="social-link" href="https://github.com/YusifAkbarli2/YusifAkbarli2.github.io" target="_blank" rel="noopener noreferrer" aria-label="Website GitHub Repository">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+          <span>GitHub Repo</span>
+        </a>
+        <a class="social-link" href="https://github.com/YusifAkbarli2" target="_blank" rel="noopener noreferrer" aria-label="Yusif Akbarli GitHub Profile">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>@YusifAkbarli2</span>
+        </a>
+        <a class="social-link" href="https://www.instagram.com/akb.yusif/" target="_blank" rel="noopener noreferrer" aria-label="Yusif Akbarli Instagram">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span>@akb.yusif</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/cursor-bg.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
