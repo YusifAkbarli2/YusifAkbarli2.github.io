@@ -1,7 +1,7 @@
 /**
  * Play My CV — 2048 Drop Interactive Game
  * Features:
- * - Smooth vertical falling animation along the selected lane
+ * - Exact grid-aligned vertical falling animation (blocks settle flush with zero gaps)
  * - Smooth merge pop/scale animation & chain-reaction cascades
  * - Desktop (keyboard + mouse) and Mobile (touch/tap + on-screen buttons)
  * - Automotive gear combo telemetry & CV milestone unlocks
@@ -9,6 +9,7 @@
 (function () {
   const ROWS = 6;
   const COLS = 5;
+  const GAP_PX = 6;
   const SPAWN_VALUES = [2, 4, 8, 16, 32];
   const MILESTONES = [500, 1000, 1500, 2000, 3000];
 
@@ -56,11 +57,18 @@
     return 'tile-val-high';
   }
 
-  function cellTransform(row, col) {
-    // Each cell is 20% wide and 16.6667% tall inside tileLayerEl (with 6px gap)
-    const xPct = col * 102.2;
-    const yPct = row * 102.6;
-    return `translate(${xPct}%, ${yPct}%)`;
+  // Exact CSS calc() coordinates matching the 5x6 grid cells (with 6px gaps)
+  function cellLeftCss(col) {
+    return `calc(${col} * ((100% - ${(COLS - 1) * GAP_PX}px) / ${COLS} + ${GAP_PX}px))`;
+  }
+
+  function cellTopCss(row) {
+    return `calc(${row} * ((100% - ${(ROWS - 1) * GAP_PX}px) / ${ROWS} + ${GAP_PX}px))`;
+  }
+
+  function applyCellCoords(el, row, col) {
+    el.style.left = cellLeftCss(col);
+    el.style.top = cellTopCss(row);
   }
 
   function createEmptyGrid() {
@@ -150,24 +158,21 @@
         activeIds.add(String(tile.id));
 
         let el = tileLayerEl.querySelector(`[data-tile-id="${tile.id}"]`);
-        const targetPos = cellTransform(r, c);
 
         if (!el) {
           el = document.createElement('div');
           el.dataset.tileId = String(tile.id);
           el.className = `game-tile ${tileClassForValue(tile.value)}`;
           el.textContent = tile.value;
-          el.style.setProperty('--tile-pos', targetPos);
-          el.style.transform = targetPos;
+          applyCellCoords(el, r, c);
           tileLayerEl.appendChild(el);
         } else {
           el.className = `game-tile ${tileClassForValue(tile.value)}`;
           el.textContent = tile.value;
-          el.style.setProperty('--tile-pos', targetPos);
 
           const duration = moveDurations.get(tile.id) || 140;
-          el.style.transition = `transform ${duration}ms cubic-bezier(0.25, 0.9, 0.35, 1)`;
-          el.style.transform = targetPos;
+          el.style.transition = `top ${duration}ms cubic-bezier(0.25, 0.9, 0.35, 1), left 120ms ease`;
+          applyCellCoords(el, r, c);
 
           if (mergedIds.has(tile.id)) {
             el.classList.remove('tile-merging');
@@ -211,7 +216,7 @@
             const dist = writeRow - r;
             grid[writeRow][c] = tile;
             grid[r][c] = null;
-            moveDurations.set(tile.id, 70 + dist * 40);
+            moveDurations.set(tile.id, 75 + dist * 40);
             moved = true;
           }
           writeRow--;
@@ -259,7 +264,6 @@
         }
 
         if (neighbors.length > 0) {
-          // If merging only with tile directly below, merge into the lower cell
           let targetR = r;
           let targetC = c;
           if (neighbors.length === 1 && neighbors[0][0] === r + 1) {
@@ -273,7 +277,6 @@
             score += gained;
             spawnFloatingScore(targetR, targetC, gained);
           } else {
-            // Merge horizontal (and optional below) neighbors into center tile
             let multiplier = 1;
             for (const [nr, nc] of neighbors) {
               grid[nr][nc] = null;
@@ -297,11 +300,11 @@
           const grav = applyGravity();
           if (grav.moved) {
             renderBoard(new Set(), grav.moveDurations);
-            await sleep(175);
+            await sleep(180);
           }
 
           combo++;
-          break; // Restart scan from updated board state
+          break;
         }
       }
     }
@@ -312,7 +315,6 @@
 
     const targetRow = findLandingRow(activeCol);
     if (targetRow === -1) {
-      // Column full — check if any other column has space
       const anyOpen = Array.from({ length: COLS }, (_, c) => findLandingRow(c) !== -1).some(Boolean);
       if (!anyOpen) {
         triggerGameOver();
@@ -323,28 +325,25 @@
     isAnimating = true;
     updateLaneHighlight();
 
-    // Create tile at top entry (-0.95 row) and smoothly slide down to targetRow
+    // Create tile at top entry (row -1) and smoothly slide down to targetRow
     const newTile = { id: nextTileId++, value: currentVal };
-    const startPos = cellTransform(-0.95, activeCol);
-    const endPos = cellTransform(targetRow, activeCol);
-    const dropDuration = 95 + targetRow * 42; // Proportional gravity fall speed
+    const dropDuration = 100 + targetRow * 44;
 
     const el = document.createElement('div');
     el.dataset.tileId = String(newTile.id);
     el.className = `game-tile ${tileClassForValue(newTile.value)}`;
     el.textContent = newTile.value;
-    el.style.setProperty('--tile-pos', endPos);
-    el.style.transform = startPos;
+    applyCellCoords(el, -1, activeCol);
     tileLayerEl.appendChild(el);
 
-    // Force layout frame before starting slide transition
+    // Force layout frame before starting vertical slide
     el.getBoundingClientRect();
-    el.style.transition = `transform ${dropDuration}ms cubic-bezier(0.32, 0.72, 0.35, 1)`;
-    el.style.transform = endPos;
+    el.style.transition = `top ${dropDuration}ms cubic-bezier(0.32, 0.72, 0.35, 1)`;
+    applyCellCoords(el, targetRow, activeCol);
 
     grid[targetRow][activeCol] = newTile;
 
-    await sleep(dropDuration + 20);
+    await sleep(dropDuration + 25);
 
     // Advance queue
     currentVal = nextVal;
@@ -353,7 +352,13 @@
     // Resolve merges and cascading falls
     await resolveMerges(targetRow, activeCol);
 
-    // Check if board is completely full
+    // Final safety gravity check to guarantee zero floating gaps
+    const finalGrav = applyGravity();
+    if (finalGrav.moved) {
+      renderBoard(new Set(), finalGrav.moveDurations);
+      await sleep(160);
+    }
+
     const hasMoves = Array.from({ length: COLS }, (_, c) => findLandingRow(c) !== -1).some(Boolean);
     if (!hasMoves) {
       triggerGameOver();
@@ -399,7 +404,6 @@
     }
   }
 
-  // Pointer & Touch aiming + dropping on Board and Launcher
   [boardShellEl, launcherEl].forEach((surface) => {
     if (!surface) return;
 
@@ -429,7 +433,6 @@
     }, { passive: true });
   });
 
-  // On-screen button controls
   const btnLeft = document.getElementById('ctrl-left');
   const btnRight = document.getElementById('ctrl-right');
   const btnDrop = document.getElementById('ctrl-drop');
@@ -473,7 +476,6 @@
     });
   }
 
-  // Keyboard controls (Arrows, WASD, Space/Enter, 1-5)
   window.addEventListener('keydown', (e) => {
     if (isGameOver) return;
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
@@ -496,6 +498,5 @@
     }
   });
 
-  // Initialize
   resetGame();
 })();

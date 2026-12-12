@@ -192,7 +192,7 @@
   border-color: rgba(96, 165, 250, 0.35);
 }
 
-/* Dynamic Tile Layer for Smooth Sliding & Merging */
+/* Dynamic Tile Layer matching the exact 5x6 grid with 6px gaps */
 .tile-layer {
   position: absolute;
   inset: 6px;
@@ -202,8 +202,9 @@
 
 .game-tile {
   position: absolute;
-  width: calc(20% - 4.8px);
-  height: calc(16.6667% - 5px);
+  /* Exact 5-column and 6-row sizing matching CSS grid (gap: 6px) */
+  width: calc((100% - 24px) / 5);
+  height: calc((100% - 30px) / 6);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -212,22 +213,22 @@
   font-weight: 800;
   font-size: clamp(1rem, 2.5vw, 1.32rem);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-  will-change: transform;
+  will-change: top, left, transform;
 }
 
 @keyframes tileMergePop {
   0% {
-    transform: var(--tile-pos) scale(1);
+    transform: scale(1);
   }
   42% {
-    transform: var(--tile-pos) scale(1.23);
+    transform: scale(1.22);
     box-shadow: 0 0 22px rgba(96, 165, 250, 0.75);
   }
   75% {
-    transform: var(--tile-pos) scale(0.95);
+    transform: scale(0.95);
   }
   100% {
-    transform: var(--tile-pos) scale(1);
+    transform: scale(1);
   }
 }
 
