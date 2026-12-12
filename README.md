@@ -5,6 +5,7 @@ Welcome to the source repository for my personal portfolio website, built for **
 - **Live Website:** [https://YusifAkbarli2.github.io](https://YusifAkbarli2.github.io)
 - **GitHub Repository:** [https://github.com/YusifAkbarli2/YusifAkbarli2.github.io](https://github.com/YusifAkbarli2/YusifAkbarli2.github.io)
 - **Instagram:** [@akb.yusif](https://www.instagram.com/akb.yusif/)
+- **Email:** yakbarli29347@ada.edu.az
 
 ---
 
@@ -19,9 +20,9 @@ Welcome to the source repository for my personal portfolio website, built for **
    - **Project 2 – Hour of Code:** Teaching basic algorithms through *Bug Arena* at Secondary School No. 37 in Kalbajar district with visual diagram and embedded YouTube video.
    - **Project 3 – Robotics (LEGO EV3 Line-Following Robot):** MakeCode programming and stability testing across rectangular and maze paths with track diagram and embedded YouTube video.
 4. **Play My CV (`game.html`)**
-   - An interactive **2048 Drop** game featuring smooth vertical tile falling animations, merge pop animations, automotive gear combo telemetry, keyboard/mouse/touch controls, and unlockable CV milestones (`500`, `1000`, `1500`, `2000`, and `3000` points).
+   - An interactive **2048 Drop** game featuring grid-aligned vertical tile falling animations, merge pop animations, automotive gear combo telemetry, keyboard/mouse/touch controls, and unlockable CV milestones (`500`, `1000`, `1500`, `2000`, and `3000` points).
 5. **Interactive Hobby Spotlight Background (`js/cursor-bg.js`)**
-   - Clean white background by default that subtly reveals math symbols (`π`, `√`, `Σ`, `{ }`), code brackets (`</>`), and hobby icons (game controller, car, telescope, computer mouse, touchscreen phone) around the active cursor or touch point.
+   - Clean white background by default that reveals bold, clearly legible math symbols (`π`, `√`, `Σ`, `{ }`), code brackets (`</>`), and hobby icons (game controller, car, telescope, computer mouse, touchscreen phone) around the active cursor or touch point.
 
 ---
 
